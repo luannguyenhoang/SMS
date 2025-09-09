@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block title %}Lỗi Server - SMS Sender{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6 text-center">
+        <div class="card border-0">
+            <div class="card-body py-5">
+                <i class="fas fa-server fa-5x text-danger mb-4"></i>
+                <h1 class="display-1 fw-bold text-danger">500</h1>
+                <h2 class="mb-3">Lỗi Server</h2>
+                <p class="lead mb-4">
+                    Có lỗi xảy ra trên server. Vui lòng thử lại sau hoặc liên hệ quản trị viên.
+                </p>
+                <div class="d-flex gap-2 justify-content-center">
+                    <a href="{{ url_for('index') }}" class="btn btn-primary">
+                        <i class="fas fa-home me-2"></i>Về Trang Chủ
+                    </a>
+                    <button onclick="location.reload()" class="btn btn-outline-primary">
+                        <i class="fas fa-sync-alt me-2"></i>Thử Lại
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

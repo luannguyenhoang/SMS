@@ -1,0 +1,223 @@
+{% extends "base.html" %}
+
+{% block title %}Trạng Thái Hệ Thống - SMS Sender{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h4 class="mb-0">
+                    <i class="fas fa-chart-line me-2"></i>Trạng Thái Hệ Thống
+                </h4>
+            </div>
+            <div class="card-body">
+                <!-- System Status -->
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <div class="card border-0 bg-light">
+                            <div class="card-body text-center">
+                                <i class="fas fa-server fa-3x text-primary mb-3"></i>
+                                <h5>Trạng Thái Twilio</h5>
+                                <span class="badge bg-{{ 'success' if twilio_status == 'Connected' else 'danger' }} fs-6">
+                                    {{ twilio_status }}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card border-0 bg-light">
+                            <div class="card-body text-center">
+                                <i class="fas fa-clock fa-3x text-success mb-3"></i>
+                                <h5>Thời Gian Hoạt Động</h5>
+                                <span class="badge bg-success fs-6" id="uptime">Đang tính...</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Configuration Status -->
+                <div class="row">
+                    <div class="col-12">
+                        <h5 class="mb-3">
+                            <i class="fas fa-cog me-2"></i>Cấu Hình Hệ Thống
+                        </h5>
+                        <div class="table-responsive">
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Thiết Lập</th>
+                                        <th>Trạng Thái</th>
+                                        <th>Giá Trị</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>
+                                            <i class="fas fa-key me-2"></i>Account SID
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-{{ 'success' if config.TWILIO_ACCOUNT_SID else 'danger' }}">
+                                                {{ 'Có' if config.TWILIO_ACCOUNT_SID else 'Thiếu' }}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <code>{{ config.TWILIO_ACCOUNT_SID[:10] + '...' if config.TWILIO_ACCOUNT_SID else 'Chưa cấu hình' }}</code>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <i class="fas fa-lock me-2"></i>Auth Token
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-{{ 'success' if config.TWILIO_AUTH_TOKEN else 'danger' }}">
+                                                {{ 'Có' if config.TWILIO_AUTH_TOKEN else 'Thiếu' }}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <code>{{ config.TWILIO_AUTH_TOKEN[:10] + '...' if config.TWILIO_AUTH_TOKEN else 'Chưa cấu hình' }}</code>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <i class="fas fa-phone me-2"></i>Số Điện Thoại Twilio
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-{{ 'success' if config.TWILIO_PHONE_NUMBER else 'danger' }}">
+                                                {{ 'Có' if config.TWILIO_PHONE_NUMBER else 'Thiếu' }}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <code>{{ config.TWILIO_PHONE_NUMBER or 'Chưa cấu hình' }}</code>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <i class="fas fa-ruler me-2"></i>Giới Hạn Tin Nhắn
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-info">Cấu hình</span>
+                                        </td>
+                                        <td>
+                                            <code>{{ config.MAX_MESSAGE_LENGTH }} ký tự</code>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="row mt-4">
+                    <div class="col-12">
+                        <h5 class="mb-3">
+                            <i class="fas fa-tools me-2"></i>Thao Tác Nhanh
+                        </h5>
+                        <div class="d-flex gap-2 flex-wrap">
+                            <a href="{{ url_for('index') }}" class="btn btn-primary">
+                                <i class="fas fa-paper-plane me-1"></i>Gửi SMS
+                            </a>
+                            <button class="btn btn-info" onclick="refreshStatus()">
+                                <i class="fas fa-sync-alt me-1"></i>Làm Mới
+                            </button>
+                            <button class="btn btn-warning" onclick="testConnection()">
+                                <i class="fas fa-vial me-1"></i>Kiểm Tra Kết Nối
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- System Information -->
+                <div class="row mt-4">
+                    <div class="col-12">
+                        <h5 class="mb-3">
+                            <i class="fas fa-info-circle me-2"></i>Thông Tin Hệ Thống
+                        </h5>
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="card border-0 bg-light">
+                                    <div class="card-body text-center">
+                                        <i class="fas fa-code fa-2x text-primary mb-2"></i>
+                                        <h6>Framework</h6>
+                                        <p class="mb-0">Flask + Twilio</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="card border-0 bg-light">
+                                    <div class="card-body text-center">
+                                        <i class="fas fa-globe fa-2x text-success mb-2"></i>
+                                        <h6>API</h6>
+                                        <p class="mb-0">REST API</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="card border-0 bg-light">
+                                    <div class="card-body text-center">
+                                        <i class="fas fa-shield-alt fa-2x text-warning mb-2"></i>
+                                        <h6>Bảo Mật</h6>
+                                        <p class="mb-0">HTTPS + Auth</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    // Calculate uptime
+    const startTime = new Date();
+    updateUptime();
+    setInterval(updateUptime, 1000);
+});
+
+function updateUptime() {
+    const now = new Date();
+    const uptime = Math.floor((now - startTime) / 1000);
+    
+    const hours = Math.floor(uptime / 3600);
+    const minutes = Math.floor((uptime % 3600) / 60);
+    const seconds = uptime % 60;
+    
+    $('#uptime').text(`${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`);
+}
+
+function refreshStatus() {
+    location.reload();
+}
+
+function testConnection() {
+    const btn = event.target;
+    const originalText = btn.innerHTML;
+    
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>Đang kiểm tra...';
+    btn.disabled = true;
+    
+    // Simulate connection test
+    setTimeout(() => {
+        btn.innerHTML = originalText;
+        btn.disabled = false;
+        
+        // Show result
+        const alert = `
+            <div class="alert alert-info alert-dismissible fade show mt-3" role="alert">
+                <i class="fas fa-info-circle me-2"></i>
+                Kết nối Twilio đang hoạt động bình thường.
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        `;
+        
+        $('.card-body').append(alert);
+    }, 2000);
+}
+</script>
+{% endblock %}

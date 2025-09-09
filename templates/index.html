@@ -1,0 +1,374 @@
+{% extends "base.html" %}
+
+{% block title %}Gửi SMS - SMS Sender{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Left Sidebar -->
+    <div class="col-lg-3 mb-4">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">
+                    <i class="fas fa-info-circle me-2"></i>Hướng Dẫn
+                </h5>
+                <ul class="list-unstyled">
+                    <li class="mb-2">
+                        <i class="fas fa-check text-success me-2"></i>
+                        Nhập số điện thoại với mã quốc gia
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-check text-success me-2"></i>
+                        Tin nhắn tối đa 1600 ký tự
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-check text-success me-2"></i>
+                        Hỗ trợ gửi đơn lẻ và hàng loạt
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-check text-success me-2"></i>
+                        Theo dõi trạng thái gửi tin
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Quick Stats -->
+        <div class="card mt-3">
+            <div class="card-body">
+                <h5 class="card-title">
+                    <i class="fas fa-chart-bar me-2"></i>Thống Kê
+                </h5>
+                <div class="row text-center">
+                    <div class="col-6">
+                        <div class="stats-number text-primary" id="sent-count">0</div>
+                        <small class="text-muted">Đã Gửi</small>
+                    </div>
+                    <div class="col-6">
+                        <div class="stats-number text-success" id="success-count">0</div>
+                        <small class="text-muted">Thành Công</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="col-lg-9">
+        <!-- SMS Form -->
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">
+                    <i class="fas fa-paper-plane me-2"></i>Gửi Tin Nhắn SMS
+                </h4>
+            </div>
+            <div class="card-body">
+                <!-- Tab Navigation -->
+                <ul class="nav nav-tabs" id="smsTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="single-tab" data-bs-toggle="tab" data-bs-target="#single" type="button" role="tab">
+                            <i class="fas fa-user me-1"></i>Gửi Đơn Lẻ
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="bulk-tab" data-bs-toggle="tab" data-bs-target="#bulk" type="button" role="tab">
+                            <i class="fas fa-users me-1"></i>Gửi Hàng Loạt
+                        </button>
+                    </li>
+                </ul>
+
+                <!-- Tab Content -->
+                <div class="tab-content mt-4" id="smsTabsContent">
+                    <!-- Single SMS Tab -->
+                    <div class="tab-pane fade show active" id="single" role="tabpanel">
+                        <form id="singleSmsForm">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="phone_number" class="form-label">
+                                        <i class="fas fa-phone me-1"></i>Số Điện Thoại
+                                    </label>
+                                    <input type="tel" class="form-control" id="phone_number" name="phone_number" 
+                                           placeholder="+84123456789" required>
+                                    <div class="form-text">Nhập số điện thoại với mã quốc gia (VD: +84...)</div>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="message_length" class="form-label">
+                                        <i class="fas fa-ruler me-1"></i>Độ Dài Tin Nhắn
+                                    </label>
+                                    <div class="input-group">
+                                        <input type="text" class="form-control" id="message_length" readonly value="0/1600">
+                                        <span class="input-group-text">ký tự</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="message" class="form-label">
+                                    <i class="fas fa-comment me-1"></i>Nội Dung Tin Nhắn
+                                </label>
+                                <textarea class="form-control" id="message" name="message" rows="4" 
+                                          placeholder="Nhập nội dung tin nhắn..." required maxlength="1600"></textarea>
+                            </div>
+                            
+                            <div class="d-grid">
+                                <button type="submit" class="btn btn-primary btn-lg">
+                                    <i class="fas fa-paper-plane me-2"></i>
+                                    <span class="btn-text">Gửi SMS</span>
+                                    <span class="loading">
+                                        <span class="spinner-border spinner-border-sm me-2"></span>
+                                        Đang gửi...
+                                    </span>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Bulk SMS Tab -->
+                    <div class="tab-pane fade" id="bulk" role="tabpanel">
+                        <form id="bulkSmsForm">
+                            <div class="mb-3">
+                                <label for="phone_numbers" class="form-label">
+                                    <i class="fas fa-list me-1"></i>Danh Sách Số Điện Thoại
+                                </label>
+                                <textarea class="form-control" id="phone_numbers" name="phone_numbers" rows="6" 
+                                          placeholder="Nhập danh sách số điện thoại, mỗi số một dòng:&#10;+84123456789&#10;+84987654321&#10;+84111111111" required></textarea>
+                                <div class="form-text">Mỗi số điện thoại một dòng, có thể có hoặc không có dấu +</div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="bulk_message" class="form-label">
+                                    <i class="fas fa-comment me-1"></i>Nội Dung Tin Nhắn
+                                </label>
+                                <textarea class="form-control" id="bulk_message" name="message" rows="4" 
+                                          placeholder="Nhập nội dung tin nhắn..." required maxlength="1600"></textarea>
+                            </div>
+                            
+                            <div class="d-grid">
+                                <button type="submit" class="btn btn-warning btn-lg">
+                                    <i class="fas fa-paper-plane me-2"></i>
+                                    <span class="btn-text">Gửi Hàng Loạt</span>
+                                    <span class="loading">
+                                        <span class="spinner-border spinner-border-sm me-2"></span>
+                                        Đang gửi...
+                                    </span>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <div class="card mt-4" id="results-card" style="display: none;">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-clipboard-list me-2"></i>Kết Quả
+                </h5>
+            </div>
+            <div class="card-body">
+                <div id="results-content"></div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    // Character counter for message
+    $('#message, #bulk_message').on('input', function() {
+        const length = $(this).val().length;
+        const maxLength = 1600;
+        const counter = $('#message_length');
+        
+        counter.val(`${length}/${maxLength}`);
+        
+        if (length > maxLength * 0.9) {
+            counter.addClass('text-warning');
+        } else {
+            counter.removeClass('text-warning');
+        }
+        
+        if (length > maxLength) {
+            counter.addClass('text-danger');
+        } else {
+            counter.removeClass('text-danger');
+        }
+    });
+
+    // Single SMS form submission
+    $('#singleSmsForm').on('submit', function(e) {
+        e.preventDefault();
+        
+        const form = $(this);
+        const submitBtn = form.find('button[type="submit"]');
+        const btnText = submitBtn.find('.btn-text');
+        const loading = submitBtn.find('.loading');
+        
+        // Show loading state
+        btnText.hide();
+        loading.show();
+        submitBtn.prop('disabled', true);
+        
+        const data = {
+            phone_number: $('#phone_number').val(),
+            message: $('#message').val()
+        };
+        
+        $.ajax({
+            url: '/send_sms',
+            method: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify(data),
+            success: function(response) {
+                showResult(response, 'single');
+                updateStats();
+            },
+            error: function(xhr) {
+                const response = xhr.responseJSON || {message: 'Có lỗi xảy ra'};
+                showResult(response, 'single');
+            },
+            complete: function() {
+                // Hide loading state
+                btnText.show();
+                loading.hide();
+                submitBtn.prop('disabled', false);
+            }
+        });
+    });
+
+    // Bulk SMS form submission
+    $('#bulkSmsForm').on('submit', function(e) {
+        e.preventDefault();
+        
+        const form = $(this);
+        const submitBtn = form.find('button[type="submit"]');
+        const btnText = submitBtn.find('.btn-text');
+        const loading = submitBtn.find('.loading');
+        
+        // Show loading state
+        btnText.hide();
+        loading.show();
+        submitBtn.prop('disabled', true);
+        
+        const phoneNumbers = $('#phone_numbers').val()
+            .split('\n')
+            .map(num => num.trim())
+            .filter(num => num.length > 0);
+        
+        const data = {
+            phone_numbers: phoneNumbers,
+            message: $('#bulk_message').val()
+        };
+        
+        $.ajax({
+            url: '/send_bulk_sms',
+            method: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify(data),
+            success: function(response) {
+                showResult(response, 'bulk');
+                updateStats();
+            },
+            error: function(xhr) {
+                const response = xhr.responseJSON || {message: 'Có lỗi xảy ra'};
+                showResult(response, 'bulk');
+            },
+            complete: function() {
+                // Hide loading state
+                btnText.show();
+                loading.hide();
+                submitBtn.prop('disabled', false);
+            }
+        });
+    });
+
+    function showResult(response, type) {
+        const resultsCard = $('#results-card');
+        const resultsContent = $('#results-content');
+        
+        let html = '';
+        
+        if (response.success) {
+            if (type === 'single') {
+                html = `
+                    <div class="alert alert-success">
+                        <i class="fas fa-check-circle me-2"></i>
+                        <strong>Thành công!</strong> ${response.message}
+                        <br><small>SID: ${response.sid}</small>
+                    </div>
+                `;
+            } else {
+                html = `
+                    <div class="alert alert-success">
+                        <i class="fas fa-check-circle me-2"></i>
+                        <strong>Hoàn thành!</strong> ${response.message}
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="stats-card">
+                                <div class="stats-number">${response.success_count}</div>
+                                <div>Thành Công</div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="stats-card">
+                                <div class="stats-number">${response.error_count}</div>
+                                <div>Thất Bại</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                if (response.results && response.results.length > 0) {
+                    html += '<div class="mt-3"><h6>Chi Tiết:</h6><div class="table-responsive"><table class="table table-sm">';
+                    html += '<thead><tr><th>Số Điện Thoại</th><th>Trạng Thái</th><th>Thông Tin</th></tr></thead><tbody>';
+                    
+                    response.results.forEach(result => {
+                        const statusClass = result.success ? 'text-success' : 'text-danger';
+                        const statusIcon = result.success ? 'fa-check' : 'fa-times';
+                        const statusText = result.success ? 'Thành công' : 'Thất bại';
+                        const info = result.success ? result.sid : result.error;
+                        
+                        html += `
+                            <tr>
+                                <td>${result.phone_number}</td>
+                                <td><i class="fas ${statusIcon} ${statusClass}"></i> ${statusText}</td>
+                                <td><small>${info}</small></td>
+                            </tr>
+                        `;
+                    });
+                    
+                    html += '</tbody></table></div></div>';
+                }
+            }
+        } else {
+            html = `
+                <div class="alert alert-danger">
+                    <i class="fas fa-exclamation-circle me-2"></i>
+                    <strong>Lỗi!</strong> ${response.message}
+                </div>
+            `;
+        }
+        
+        resultsContent.html(html);
+        resultsCard.show();
+        
+        // Scroll to results
+        $('html, body').animate({
+            scrollTop: resultsCard.offset().top - 100
+        }, 500);
+    }
+
+    function updateStats() {
+        // This would typically fetch from an API endpoint
+        // For now, we'll just increment the counters
+        const sentCount = parseInt($('#sent-count').text()) + 1;
+        $('#sent-count').text(sentCount);
+        
+        // You could add more sophisticated stats tracking here
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SMS Sender - Twilio</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .form-container {
+            padding: 40px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+            font-size: 1.1rem;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        .phone-input {
+            position: relative;
+        }
+
+        .phone-input i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #667eea;
+            font-size: 1.1rem;
+        }
+
+        .phone-input input {
+            padding-left: 45px;
+        }
+
+        .char-counter {
+            text-align: right;
+            font-size: 0.9rem;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .char-counter.warning {
+            color: #ff6b6b;
+        }
+
+        .btn-send {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-send:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-send:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-send .spinner {
+            display: none;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #ffffff;
+            border-top: 2px solid transparent;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .alert.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .result-container {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            display: none;
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .result-item:last-child {
+            border-bottom: none;
+        }
+
+        .result-label {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .result-value {
+            color: #666;
+            font-family: monospace;
+        }
+
+        .status-badge {
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .status-delivered {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-sent {
+            background: #cce5ff;
+            color: #004085;
+        }
+
+        .status-failed {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .footer a {
+            color: #667eea;
+            text-decoration: none;
+        }
+
+        .footer a:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+                border-radius: 15px;
+            }
+
+            .header {
+                padding: 30px 20px;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .form-container {
+                padding: 30px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-sms"></i> SMS Sender</h1>
+            <p>Gửi tin nhắn SMS dễ dàng với Twilio</p>
+        </div>
+
+        <div class="form-container">
+            <div class="alert success" id="successAlert">
+                <i class="fas fa-check-circle"></i>
+                <span id="successMessage"></span>
+            </div>
+
+            <div class="alert error" id="errorAlert">
+                <i class="fas fa-exclamation-circle"></i>
+                <span id="errorMessage"></span>
+            </div>
+
+            <form id="smsForm">
+                <div class="form-group">
+                    <label for="to_number">
+                        <i class="fas fa-phone"></i> Số điện thoại nhận
+                    </label>
+                    <div class="phone-input">
+                        <i class="fas fa-mobile-alt"></i>
+                        <input 
+                            type="tel" 
+                            id="to_number" 
+                            name="to_number" 
+                            placeholder="+84123456789" 
+                            required
+                            pattern="^\+[1-9]\d{1,14}$"
+                            title="Nhập số điện thoại theo định dạng quốc tế (ví dụ: +84123456789)"
+                        >
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="message">
+                        <i class="fas fa-comment"></i> Nội dung tin nhắn
+                    </label>
+                    <textarea 
+                        id="message" 
+                        name="message" 
+                        placeholder="Nhập nội dung tin nhắn của bạn..." 
+                        required
+                        maxlength="1600"
+                    ></textarea>
+                    <div class="char-counter" id="charCounter">0/1600 ký tự</div>
+                </div>
+
+                <button type="submit" class="btn-send" id="sendBtn">
+                    <span class="spinner" id="spinner"></span>
+                    <i class="fas fa-paper-plane"></i> Gửi SMS
+                </button>
+            </form>
+
+            <div class="result-container" id="resultContainer">
+                <h3><i class="fas fa-info-circle"></i> Thông tin SMS</h3>
+                <div class="result-item">
+                    <span class="result-label">Message SID:</span>
+                    <span class="result-value" id="messageSid">-</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Trạng thái:</span>
+                    <span class="status-badge" id="messageStatus">-</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Gửi đến:</span>
+                    <span class="result-value" id="messageTo">-</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Gửi từ:</span>
+                    <span class="result-value" id="messageFrom">-</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>Powered by <a href="https://www.twilio.com" target="_blank">Twilio</a> | 
+            <a href="https://www.twilio.com/docs/messaging/quickstart" target="_blank">Documentation</a></p>
+        </div>
+    </div>
+
+    <script>
+        // Character counter
+        const messageTextarea = document.getElementById('message');
+        const charCounter = document.getElementById('charCounter');
+        
+        messageTextarea.addEventListener('input', function() {
+            const length = this.value.length;
+            charCounter.textContent = `${length}/1600 ký tự`;
+            
+            if (length > 1400) {
+                charCounter.classList.add('warning');
+            } else {
+                charCounter.classList.remove('warning');
+            }
+        });
+
+        // Form submission
+        const form = document.getElementById('smsForm');
+        const sendBtn = document.getElementById('sendBtn');
+        const spinner = document.getElementById('spinner');
+        const successAlert = document.getElementById('successAlert');
+        const errorAlert = document.getElementById('errorAlert');
+        const resultContainer = document.getElementById('resultContainer');
+
+        form.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            // Show loading state
+            sendBtn.disabled = true;
+            spinner.style.display = 'inline-block';
+            sendBtn.innerHTML = '<span class="spinner"></span> Đang gửi...';
+            
+            // Hide previous alerts
+            successAlert.style.display = 'none';
+            errorAlert.style.display = 'none';
+            resultContainer.style.display = 'none';
+
+            try {
+                const formData = new FormData(form);
+                const response = await fetch('/send_sms', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    // Show success message
+                    document.getElementById('successMessage').textContent = 
+                        `SMS đã được gửi thành công! SID: ${data.message_sid}`;
+                    successAlert.style.display = 'block';
+
+                    // Show result details
+                    document.getElementById('messageSid').textContent = data.message_sid;
+                    document.getElementById('messageTo').textContent = data.to;
+                    document.getElementById('messageFrom').textContent = data.from;
+                    
+                    const statusElement = document.getElementById('messageStatus');
+                    statusElement.textContent = data.status;
+                    statusElement.className = 'status-badge status-' + data.status;
+                    
+                    resultContainer.style.display = 'block';
+
+                    // Clear form
+                    form.reset();
+                    charCounter.textContent = '0/1600 ký tự';
+                    charCounter.classList.remove('warning');
+
+                } else {
+                    // Show error message
+                    document.getElementById('errorMessage').textContent = data.error;
+                    errorAlert.style.display = 'block';
+                }
+
+            } catch (error) {
+                console.error('Error:', error);
+                document.getElementById('errorMessage').textContent = 
+                    'Có lỗi xảy ra khi gửi tin nhắn. Vui lòng thử lại.';
+                errorAlert.style.display = 'block';
+            } finally {
+                // Reset button state
+                sendBtn.disabled = false;
+                spinner.style.display = 'none';
+                sendBtn.innerHTML = '<i class="fas fa-paper-plane"></i> Gửi SMS';
+            }
+        });
+
+        // Phone number formatting
+        const phoneInput = document.getElementById('to_number');
+        phoneInput.addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\D/g, '');
+            if (value && !value.startsWith('+')) {
+                value = '+' + value;
+            }
+            e.target.value = value;
+        });
+    </script>
+</body>
+</html>
