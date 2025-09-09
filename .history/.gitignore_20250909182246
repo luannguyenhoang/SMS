@@ -1,0 +1,4 @@
+# Ignore config files with secrets
+config_real.py
+__pycache__/
+*.pyc
